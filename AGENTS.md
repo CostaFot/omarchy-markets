@@ -4,7 +4,7 @@ Before committing, re-read this file, the README and CHANGELOG against what actu
 
 The Windows original is `~/Work/MarketExtension` (C#); `~/Work/tickerbar` is a reference for the Quickshell side.
 
-## What exists (1.0.1, plus the helper deadline on `next`)
+## What exists (1.1.0)
 
 The data core with two keyless quote providers and a keyless rates source, plus the QML: the bar strip (favorites, watchlist or the portfolio total) and a multi-page panel (hub, search, watchlist, favorites, portfolio, detail with a chart, membership and the holding, a holding form, a settings form that writes shell.json, a data sources page), a rate-limit banner and a `status` IPC.
 
