@@ -1,8 +1,10 @@
 # Publishing to the Omarchy plugin marketplace
 
 Written 2026-09-04. Status 2026-12-18: **`costafot.markets` is delisted
-and its ID retired; 2.0.0 is being resubmitted as
-`costafot.omarchy-markets`** (COS-377). The old listing ran from
+and its ID retired; 2.0.0 is submitted as `costafot.omarchy-markets` in
+#18889**, both bots green at `0d0c775`, waiting on a maintainer. `main`
+stays on `v2.0.0` until that issue closes (a push would break the
+approval). The old listing ran from
 2026-09-04 (#4546) to the December sweep, last pinned at `b0b9dfc` =
 v1.1.0 (#6678). The new listing will be
 https://plugins.omarchy.org/plugin.html?id=costafot.omarchy-markets once
@@ -128,4 +130,16 @@ page's writes to the plugin's own shell.json entry.
   `tests/test_manifest.py`, flagged all four QML files before and none
   after; `omarchy plugin validate` passes. The catalog had no other
   `costafot.omarchy-markets`; `io.github.tcballard.omarchy-markets` is
-  someone else's plugin, namespaced apart.
+  someone else's plugin, namespaced apart. Released: `main`
+  fast-forwarded to `0d0c775b79fe92f643501453edd2dfdac74d89b4`, tag
+  `v2.0.0`, GitHub release with the CHANGELOG section.
+- 2026-12-18 19:24 UTC: **#18889 filed**, "[Plugin]: Markets" through
+  `gh issue create` with the Submit form's rendered markdown (a fresh
+  submission, not Verify: the new ID has no listing to update). Widgets;
+  tags Bar, Finance, Quickshell (Finance is a choice now, it was a
+  suggestion in #4546). The maintainer notes are #4546's, updated for the
+  new ID, the deadline and the state-dir copy. The `[Plugin]:` title alone
+  triggers intake, which added `submission`. Within a minute: validation
+  ✅ (one manifest, `costafot.omarchy-markets` 2.0.0, Quattro
+  compatibility passed at `0d0c775`), labelled `validated`; security
+  baseline ✅ `passed`, baseline version 3, no findings, no capabilities.
