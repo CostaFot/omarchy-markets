@@ -1,14 +1,12 @@
 # Publishing to the Omarchy plugin marketplace
 
-Written 2026-09-04. Status 2026-12-18: **`costafot.markets` is delisted
-and its ID retired; 2.0.0 is submitted as `costafot.omarchy-markets` in
-#18889**. The review of `0d0c775` (v2.0.0) came back `needs-fixes`
-with one Medium finding; v2.0.1 answers it and the issue body points at
-the new commit. The old listing ran from
-2026-09-04 (#4546) to the December sweep, last pinned at `b0b9dfc` =
-v1.1.0 (#6678). The new listing will be
-https://plugins.omarchy.org/plugin.html?id=costafot.omarchy-markets once
-approved (`omarchyplugins.com` redirects there). This mirrors what was
+Written 2026-09-04. Status 2026-12-18: **listed and verified as
+`costafot.omarchy-markets`** at
+https://plugins.omarchy.org/plugin.html?id=costafot.omarchy-markets
+(`omarchyplugins.com` redirects there), from #18889 at `e99ace8`
+(v2.0.1). `costafot.markets` is delisted and its ID retired; the old
+listing ran from 2026-09-04 (#4546) to the December sweep, last pinned
+at `b0b9dfc` = v1.1.0 (#6678). This mirrors what was
 done for `costafot.clippy`, `costafot.autoduck` and `costafot.yeet`;
 Clippy's `~/Work/omarchy-inappropriate-clippy/PUBLISHING.md` has the long
 version.
@@ -152,3 +150,16 @@ page's writes to the plugin's own shell.json entry.
   v2.0.1 does all three (CHANGELOG, AGENTS "Every state write…"). With a
   finding open, `main` has to move: the fix is a new release and the
   issue body's commit is edited to it, which reruns both bots.
+- 2026-12-18 20:01 UTC: v2.0.1 released, tag `v2.0.1`, `main`
+  fast-forwarded to `e99ace84a597bbb41f5dc552189548a543d7bb8f`. The
+  issue body was edited to name it and the reply posted under the
+  review. Both bots reran; `needs-fixes` came off at 20:02.
+- 2026-12-18 20:09 UTC: HANCORE-linux labelled #18889
+  `approved-and-verified`. At 20:12 the publication bot posted *Published
+  and verified Markets* at
+  https://omarchyplugins.com/plugin.html?id=costafot.omarchy-markets,
+  verification method `automated` (it covers that snapshot and is not a
+  security audit), labelled it `listed` and closed it. The catalog of
+  21:27 UTC: 2.0.1, Available, compat `ready`, `snapshot-verified`. `main`
+  stays on `e99ace8`; this entry and the README's link ride `next` into
+  the next release (COS-380).

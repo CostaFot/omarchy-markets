@@ -10,7 +10,7 @@ This one is basically a port of another app I made a while back Powertoys on Win
 omarchy plugin add https://github.com/CostaFot/omarchy-markets --enable
 ```
 
-It was on the [Omarchy plugin marketplace](https://plugins.omarchy.org) as `costafot.markets` until December 2026, when a QA sweep delisted it with about 2,000 others and retired the ID for good. 2.0.0 is the same plugin under a new ID, `costafot.omarchy-markets`, passing the marketplace's Omarchy 4.6 check and resubmitted. Had the old one? See [Coming from `costafot.markets`](#coming-from-costafotmarkets).
+It was on the [Omarchy plugin marketplace](https://plugins.omarchy.org) as `costafot.markets` until December 2026, when a QA sweep delisted it with about 2,000 others and retired the ID for good. 2.0.0 is the same plugin under a new ID, `costafot.omarchy-markets`, passing the marketplace's Omarchy 4.6 check, and [listed again](https://plugins.omarchy.org/plugin.html?id=costafot.omarchy-markets). Had the old one? See [Coming from `costafot.markets`](#coming-from-costafotmarkets).
 
 Setting it up from a coding agent? Point it at `~/.config/omarchy/plugins/costafot.omarchy-markets/AGENTS.md`: every setting, IPC verb and helper command, and `bin/markets` answers in JSON.
 
