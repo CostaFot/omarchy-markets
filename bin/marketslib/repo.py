@@ -16,7 +16,7 @@ from .models import CATEGORIES, CandleSeries, Instrument, Quote, normalize
 from .providers.coingecko import CoinGecko
 from .providers.frankfurter import Frankfurter
 from .providers.yahoo import Yahoo, plain_symbol
-from .state import read_json, state_dir, write_json_atomic
+from .state import merge_json, read_json, state_dir, write_json_atomic
 from .store import Portfolio, Watchlist
 
 SEARCH_LIMIT = 15
@@ -149,16 +149,33 @@ class Repository:
         return rows
 
     def persist_learned(self):
+        """Write what the providers learned this run into their own files.
+
+        Learned provider ids stay in the providers' caches (CoinGecko's
+        `coin-ids.json`, which `_known_id` falls back to; Yahoo derives its
+        wire symbol from the instrument), never in watchlist.json or
+        portfolio.json: a refresh writes no user state, so it cannot replace
+        a holding another process saved in the meantime. Each file is merged
+        into a fresh read under the state lock, so two bars refreshing at
+        once keep both their findings."""
         for p in self.providers:
-            for sym, pid in p.learned_ids().items():
-                self.watchlist.merge_provider_ids(sym, {p.id: pid})
-                self.portfolio.merge_provider_ids(sym, {p.id: pid})
-            if p.cache_file and p.learned_cache():
-                cache = self.caches.setdefault(p.cache_file, {})
-                cache.update(p.learned_cache())
-                write_json_atomic(os.path.join(self.dir, p.cache_file), cache)
+            learned = p.learned_cache()
+            if p.cache_file and learned:
+                fresh = merge_json(os.path.join(self.dir, p.cache_file), lambda d: d.update(learned))
+                self.caches.setdefault(p.cache_file, {}).update(fresh)
         if self.fx.dirty:
-            write_json_atomic(os.path.join(self.dir, "fx-rates.json"), self.fx.cache)
+            mine = dict(self.fx.cache)
+
+            def newer_rates(fresh):
+                # An hour's TTL per pair: keep whichever side fetched it last.
+                for key, entry in mine.items():
+                    theirs = fresh.get(key)
+                    if isinstance(theirs, dict) and isinstance(entry, dict) \
+                            and int(theirs.get("at") or 0) > int(entry.get("at") or 0):
+                        continue
+                    fresh[key] = entry
+
+            self.fx.cache.update(merge_json(os.path.join(self.dir, "fx-rates.json"), newer_rates))
             self.fx.dirty = False
 
     def flush(self):

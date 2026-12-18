@@ -5,6 +5,14 @@ State dir: ${XDG_STATE_HOME:-~/.local/state}/omarchy/costafot.omarchy-markets/
 Every write is atomic (temp file + os.replace) and 0600, so a crash
 mid-write never leaves a half-written watchlist behind.
 
+Several helpers can run at once: one per monitor's bar, a CLI call, a
+background poll. Every read-modify-write therefore happens under one
+exclusive lock on the state dir (`locked`, an flock on `.lock`), and
+re-reads the file under it before applying its change (`merge_json`, and
+the stores' own `_mutate`), so a change another process saved after this
+one started is kept, never overwritten. Nothing holds the lock across a
+network request: it covers a local read and a local write.
+
 The first run under the current ID, with no state dir of its own yet,
 copies the files of the old ID's dir (`costafot.markets`, before 2.0.0)
 across, so a reinstall under the new ID keeps the watchlist, favorites and
@@ -12,6 +20,8 @@ portfolio. A copy, not a move: an old install still on the bar keeps
 working, and nothing is ever deleted.
 """
 
+import contextlib
+import fcntl
 import json
 import os
 import shutil
@@ -62,6 +72,57 @@ def adopt_legacy_state(parent, d):
         if tmp:
             shutil.rmtree(tmp, ignore_errors=True)
         return False
+
+
+LOCK_NAME = ".lock"
+_held = {}  # lock file path -> times this process has entered it
+
+
+@contextlib.contextmanager
+def locked(path):
+    """Hold the exclusive lock of the state dir that contains `path`.
+
+    Reentrant within a process (a store's mutation reloads the file, which
+    may itself need the lock to seed or quarantine it); across processes it
+    blocks until the holder is done, which is a local read and write. The
+    kernel drops an flock when its holder dies, so a killed helper never
+    leaves the dir locked, and the helper's own deadline bounds the wait.
+    """
+    lock_path = os.path.join(os.path.dirname(os.path.abspath(path)), LOCK_NAME)
+    if _held.get(lock_path):
+        _held[lock_path] += 1
+        try:
+            yield
+        finally:
+            _held[lock_path] -= 1
+        return
+    fd = os.open(lock_path, os.O_RDWR | os.O_CREAT, 0o600)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        _held[lock_path] = 1
+        try:
+            yield
+        finally:
+            _held.pop(lock_path, None)
+            fcntl.flock(fd, fcntl.LOCK_UN)
+    finally:
+        os.close(fd)
+
+
+def merge_json(path, apply):
+    """Under the lock: read the dict at `path` fresh (missing, corrupt or not
+    a dict reads as {}), let `apply` change it in place, write it back.
+    Returns the dict that was written."""
+    with locked(path):
+        try:
+            data = read_json(path, {})
+        except ValueError:
+            data = {}
+        if not isinstance(data, dict):
+            data = {}
+        apply(data)
+        write_json_atomic(path, data)
+        return data
 
 
 def read_json(path, default=None):

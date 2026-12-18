@@ -6,15 +6,19 @@ instead. That single rule is why a rate limit or a dead network never
 blanks the bar. Persisting the cache also lets several bar instances (one
 per monitor) share one fetch: `snapshot --max-age S` is a cache read when
 every symbol is younger than S.
+
+Those bars run at the same time, so `save` writes only the entries this
+run touched, merged into the file as it is on disk now under the state
+lock; where both sides have the same key, the one fetched later wins.
 """
 
 from .models import CandleSeries, Quote, normalize
-from .state import read_json, write_json_atomic
+from .state import merge_json, read_json
 
 CANDLE_TTL_SECONDS = 300
 
 
-class QuoteCache:
+class _MergedCache:
     def __init__(self, path):
         self.path = path
         try:
@@ -22,7 +26,45 @@ class QuoteCache:
         except ValueError:
             data = {}
         self.entries = data if isinstance(data, dict) else {}
+        self.touched = set()
+        self.cleared = False
         self.dirty = False
+
+    def _touch(self, key):
+        self.touched.add(key)
+        self.dirty = True
+
+    @staticmethod
+    def _rank(entry):
+        return (int(entry.get("fetched_at") or 0),)
+
+    def save(self):
+        if not self.dirty:
+            return
+
+        def merge(fresh):
+            if self.cleared:
+                fresh.clear()
+            for key in self.touched:
+                mine = self.entries.get(key)
+                if mine is None:
+                    continue
+                theirs = fresh.get(key)
+                if isinstance(theirs, dict) and self._rank(theirs) > self._rank(mine):
+                    continue
+                fresh[key] = mine
+
+        self.entries = merge_json(self.path, merge)
+        self.touched = set()
+        self.cleared = False
+        self.dirty = False
+
+
+class QuoteCache(_MergedCache):
+    @staticmethod
+    def _rank(entry):
+        # Later wins; within the same second a fresh price beats a kept one.
+        return (int(entry.get("fetched_at") or 0), not entry.get("stale", False))
 
     def get(self, symbol):
         e = self.entries.get(normalize(symbol))
@@ -51,7 +93,7 @@ class QuoteCache:
         if keep_last_good and not quote.valid and current and current.get("quote", {}).get("valid"):
             current["stale"] = True
             current["fetched_at"] = now
-            self.dirty = True
+            self._touch(key)
             return self.get(key)
         stored = quote.to_dict()
         for k in ("price_text", "change_text", "dir"):
@@ -60,29 +102,17 @@ class QuoteCache:
         stored["change"] = quote.change
         stored["change_pct"] = quote.change_pct
         self.entries[key] = {"quote": stored, "fetched_at": now, "stale": False}
-        self.dirty = True
+        self._touch(key)
         return self.get(key)
 
     def clear(self):
         self.entries = {}
+        self.touched = set()
+        self.cleared = True
         self.dirty = True
 
-    def save(self):
-        if self.dirty:
-            write_json_atomic(self.path, self.entries)
-            self.dirty = False
 
-
-class CandleCache:
-    def __init__(self, path):
-        self.path = path
-        try:
-            data = read_json(path, {})
-        except ValueError:
-            data = {}
-        self.entries = data if isinstance(data, dict) else {}
-        self.dirty = False
-
+class CandleCache(_MergedCache):
     @staticmethod
     def key(symbol, rng):
         return f"{normalize(symbol)}|{rng}"
@@ -94,7 +124,8 @@ class CandleCache:
         return CandleSeries.from_dict(e.get("series") or {})
 
     def put(self, series, now):
-        self.entries[self.key(series.symbol, series.range)] = {
+        key = self.key(series.symbol, series.range)
+        self.entries[key] = {
             "series": {
                 "symbol": series.symbol,
                 "range": series.range,
@@ -107,9 +138,4 @@ class CandleCache:
             },
             "fetched_at": now,
         }
-        self.dirty = True
-
-    def save(self):
-        if self.dirty:
-            write_json_atomic(self.path, self.entries)
-            self.dirty = False
+        self._touch(key)

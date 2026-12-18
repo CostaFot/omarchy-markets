@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.1
+
+- Two helpers writing at once can no longer lose a holding. The marketplace review of 2.0.0 found that the helper loaded the portfolio, and a later write saved that whole snapshot back: a holding another bar, the CLI or a background refresh saved in between was dropped, and a refresh that learned a provider id rewrote the portfolio just to store it. Every change to the watchlist, favorites and portfolio now takes a lock on the state directory, re-reads the file under it, applies that one change and writes. What the providers learn about a symbol stays in their own cache files, so a refresh never writes the watchlist or the portfolio at all. The price, chart and exchange-rate caches merge into what is on disk instead of replacing it, and where two runs fetched the same thing, the later one wins.
+- The state directory gains a `.lock` file.
+
 ## 2.0.0
 
 - A new plugin ID: `costafot.omarchy-markets`. The marketplace delisted `costafot.markets` in its December 2026 QA sweep (a failed Omarchy 4.5 / 4.6+ compatibility check and no commits for 90 days) and retired the ID for good, so the only way back on is a fresh submission under a new one. The IPC target is the new ID (`omarchy-shell costafot.omarchy-markets toggle`), and so are the bar entry and the state directory, `~/.local/state/omarchy/costafot.omarchy-markets`. The first run copies the old directory's files across, so the watchlist, favorites and portfolio carry over; the old directory is left alone. The bar settings do not carry over. The README has the two commands for moving from the old install.

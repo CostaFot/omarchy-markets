@@ -2,9 +2,9 @@
 
 Written 2026-09-04. Status 2026-12-18: **`costafot.markets` is delisted
 and its ID retired; 2.0.0 is submitted as `costafot.omarchy-markets` in
-#18889**, both bots green at `0d0c775`, waiting on a maintainer. `main`
-stays on `v2.0.0` until that issue closes (a push would break the
-approval). The old listing ran from
+#18889**. The review of `0d0c775` (v2.0.0) came back `needs-fixes`
+with one Medium finding; v2.0.1 answers it and the issue body points at
+the new commit. The old listing ran from
 2026-09-04 (#4546) to the December sweep, last pinned at `b0b9dfc` =
 v1.1.0 (#6678). The new listing will be
 https://plugins.omarchy.org/plugin.html?id=costafot.omarchy-markets once
@@ -143,3 +143,12 @@ page's writes to the plugin's own shell.json entry.
   ✅ (one manifest, `costafot.omarchy-markets` 2.0.0, Quattro
   compatibility passed at `0d0c775`), labelled `validated`; security
   baseline ✅ `passed`, baseline version 3, no findings, no capabilities.
+- 2026-12-18 19:38 UTC: **`needs-fixes`** from HANCORE-linux on
+  `0d0c775`, one Medium: the portfolio read-modify-write (`cli.py`
+  dispatch, `repo.persist_learned`, `store.py` saves) could lose a holding
+  another process saved in between, including from a background refresh
+  storing learned provider ids. Asked: serialize across processes, merge
+  into a fresh snapshot, keep provider metadata apart from holdings.
+  v2.0.1 does all three (CHANGELOG, AGENTS "Every state write…"). With a
+  finding open, `main` has to move: the fix is a new release and the
+  issue body's commit is edited to it, which reruns both bots.

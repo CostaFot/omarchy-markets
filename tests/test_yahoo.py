@@ -273,14 +273,21 @@ class RepositoryRouting(unittest.TestCase):
         self.assertEqual(quotes[1].to_dict()["price_text"], "£15.45")
         self.assertEqual(os.stat(path).st_mtime_ns, mtime)
 
-    def test_learned_wire_symbols_land_on_the_watchlist_entry(self):
+    def test_a_refresh_learns_into_the_provider_caches_not_the_watchlist(self):
+        # The marketplace review of 2.0.0: a refresh that rewrote the user's
+        # files to store learned ids could replace a holding another process
+        # had just saved. Learned ids stay in the providers' own files.
+        path = os.path.join(self.tmp.name, "watchlist.json")
+        before = (os.stat(path).st_mtime_ns, open(path).read())
         self.repo.refresh(self.repo.observed(), now=5)
         self.repo.flush()
-        self.assertEqual(self.repo.watchlist.instrument("EURUSD").provider_ids, {"yahoo": "EURUSD=X"})
-        self.assertEqual(self.repo.watchlist.instrument("BTC").provider_ids, {"coingecko": "bitcoin"})
+        self.assertEqual((os.stat(path).st_mtime_ns, open(path).read()), before)
+        self.assertFalse(os.path.exists(os.path.join(self.tmp.name, "portfolio.json")))
+        self.assertEqual(wire_symbol(self.repo.watchlist.instrument("EURUSD")), "EURUSD=X")
+        with open(os.path.join(self.tmp.name, "yahoo-meta.json")) as f:
+            self.assertIn("EURUSD=X", json.load(f))
         with open(os.path.join(self.tmp.name, "coin-ids.json")) as f:
-            coin_ids = json.load(f)
-        self.assertNotIn("EURUSD", coin_ids)
+            self.assertNotIn("EURUSD", json.load(f))
 
     def test_search_merges_both_providers_top_ranked_exact_symbols_first(self):
         self.server.route("/search", json_body={"coins": [

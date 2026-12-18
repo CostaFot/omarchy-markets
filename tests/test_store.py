@@ -76,17 +76,19 @@ class WatchlistStore(unittest.TestCase):
         self.assertIsNotNone(wl.recovered_from)
         self.assertEqual(len(wl.tracked()), 9)
 
-    def test_merge_provider_ids_persists_only_changes(self):
+    def test_removing_an_untracked_symbol_writes_nothing(self):
         wl = Watchlist(self.path)
-        self.assertFalse(wl.merge_provider_ids("BTC", {"coingecko": "bitcoin"}))
-        self.assertTrue(wl.merge_provider_ids("AAPL", {"twelvedata": "AAPL"}))
-        self.assertEqual(Watchlist(self.path).instrument("AAPL").provider_ids, {"twelvedata": "AAPL"})
-        self.assertFalse(wl.merge_provider_ids("NOPE", {"x": "y"}))
+        before = os.stat(self.path).st_mtime_ns
+        self.assertIsNone(wl.remove_favorite("NOPE"))
+        self.assertEqual(os.stat(self.path).st_mtime_ns, before)
 
     def test_writes_are_atomic_and_leave_no_temp_files(self):
         wl = Watchlist(self.path)
         wl.add_favorite(Instrument("DOGE", "Dogecoin", "crypto"))
-        self.assertEqual(sorted(os.listdir(self.tmp.name)), ["watchlist.json"])
+        # .lock is the state dir's flock file (state.locked), empty and 0600.
+        self.assertEqual(sorted(os.listdir(self.tmp.name)), [".lock", "watchlist.json"])
+        lock = os.path.join(self.tmp.name, ".lock")
+        self.assertEqual(stat.S_IMODE(os.stat(lock).st_mode), 0o600)
 
     def test_rows_expose_flags_for_the_panel(self):
         rows = Watchlist(self.path).rows()
