@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 // Popup for the Markets bar widget: a hub that funnels into Search,
@@ -18,7 +19,7 @@ import qs.Ui
 // Up/Down/Enter/Escape/Tab itself.
 Panel {
   id: root
-  moduleName: "costafot.markets"
+  moduleName: "costafot.omarchy-markets"
 
   property var anchorItem: null
   property var hostWidget: null
@@ -26,10 +27,10 @@ Panel {
   // popout coordinator and panel switching must identify us by that widget.
   readonly property var barIdentity: hostWidget || root
 
-  readonly property color contentForeground: bar ? bar.foreground : Color.foreground
+  readonly property color contentForeground: bar ? bar.foreground : Commons.Color.foreground
   readonly property string contentFontFamily: bar ? bar.fontFamily : Style.font.family
   readonly property color mutedForeground: Qt.darker(contentForeground, 1.4)
-  readonly property color urgentForeground: bar ? bar.urgent : Color.urgent
+  readonly property color urgentForeground: bar ? bar.urgent : Commons.Color.urgent
 
   readonly property string pluginDir: {
     var dir = Qt.resolvedUrl(".").toString()
@@ -1794,8 +1795,8 @@ Panel {
                         width: Style.space(40)
                         height: Style.space(22)
                         radius: Style.cornerRadius
-                        color: selected ? Style.selectedFillFor(root.contentForeground, Color.accent, root.urgentForeground)
-                             : tabHover.containsMouse ? Style.hoverFillFor(root.contentForeground, Color.accent, root.urgentForeground)
+                        color: selected ? Style.selectedFillFor(root.contentForeground, Commons.Color.accent, root.urgentForeground)
+                             : tabHover.containsMouse ? Style.hoverFillFor(root.contentForeground, Commons.Color.accent, root.urgentForeground)
                              : "transparent"
 
                         Text {
@@ -1869,7 +1870,7 @@ Panel {
                     anchors.fill: parent
                     hasCursor: rowItem.hasCursor
                     foreground: root.contentForeground
-                    accent: Color.accent
+                    accent: Commons.Color.accent
 
                     MouseArea {
                       anchors.fill: parent

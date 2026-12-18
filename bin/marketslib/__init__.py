@@ -8,6 +8,13 @@ one-line JSON document that comes back. See cli.py for the contract.
 import json
 import os
 
+# The marketplace ID, which names the IPC target and the state dir. Retired
+# IDs are permanent on the marketplace, so this one changed once, at 2.0.0:
+# `costafot.markets` was delisted in December 2026. test_manifest pins this
+# to manifest.json's id.
+PLUGIN_ID = "costafot.omarchy-markets"
+LEGACY_PLUGIN_IDS = ("costafot.markets",)
+
 
 def plugin_version():
     """The manifest's version is the single source of truth."""
@@ -19,4 +26,4 @@ def plugin_version():
         return "dev"
 
 
-USER_AGENT = "costafot.markets/" + plugin_version()
+USER_AGENT = PLUGIN_ID + "/" + plugin_version()

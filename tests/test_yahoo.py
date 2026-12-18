@@ -197,7 +197,7 @@ class YahooParsing(unittest.TestCase):
         agents = {r[2].get("user-agent") for r in self.server.requests}
         self.assertEqual(len(self.server.requests), 4)
         self.assertEqual(len(agents), 1)
-        self.assertTrue(agents.pop().startswith("costafot.markets/"))
+        self.assertTrue(agents.pop().startswith("costafot.omarchy-markets/"))
 
     def test_a_default_user_agent_would_be_refused(self):
         with mock.patch.dict(os.environ, FAST):

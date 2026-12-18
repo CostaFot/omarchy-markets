@@ -11,7 +11,7 @@ import unittest
 
 import _paths  # noqa: F401
 from _paths import ROOT
-from marketslib import fmt, repo
+from marketslib import LEGACY_PLUGIN_IDS, PLUGIN_ID, fmt, repo
 from marketslib.models import Instrument
 from marketslib.repo import Repository, Settings
 from test_repo import FakeCrypto
@@ -123,6 +123,63 @@ class GlyphsSurviveEditing(unittest.TestCase):
         self.assertEqual(pause.group(1), " \\uf04c ")
         self.assertIn('advanceWidth(pauseMark)', bar)
         self.assertIn('text: pauseMark', bar)
+
+
+class PluginIdIsOneValue(unittest.TestCase):
+    """The ID names the IPC target and the state dir, and the marketplace
+    retires a delisted one for good (`costafot.markets`, December 2026)."""
+
+    def test_helper_and_qml_use_the_manifest_id(self):
+        self.assertEqual(MANIFEST["id"], PLUGIN_ID)
+        bar = read("BarWidget.qml")
+        self.assertIn('moduleName: "%s"' % PLUGIN_ID, bar)
+        self.assertIn('target: "%s"' % PLUGIN_ID, bar)
+        self.assertIn('moduleName: "%s"' % PLUGIN_ID, read("Panel.qml"))
+
+    def test_the_retired_id_is_gone_from_the_code(self):
+        self.assertNotIn(PLUGIN_ID, LEGACY_PLUGIN_IDS)
+        for name in ("BarWidget.qml", "Panel.qml", "Store.qml", "Chart.qml"):
+            for old in LEGACY_PLUGIN_IDS:
+                self.assertNotIn('"%s"' % old, read(name), name)
+
+
+class ColorIsQualified(unittest.TestCase):
+    """Qt 6.12 (Omarchy 4.5 / 4.6+) has its own QtQuick `Color` that shadows
+    qs.Commons' singleton. The marketplace's compat check
+    (`qt612-unqualified-color`) fails any bare `Color.*` outside comments
+    and strings, and that failure is what got 1.1.0 delisted."""
+
+    BARE = re.compile(r"(?<![.\w$])Color\.\w")
+
+    @staticmethod
+    def code(text):
+        """The text with comments removed and string literals emptied."""
+        out, i, n = [], 0, len(text)
+        while i < n:
+            c = text[i]
+            if text.startswith("//", i):
+                i = text.find("\n", i)
+                i = n if i < 0 else i
+            elif text.startswith("/*", i):
+                i = text.find("*/", i + 2)
+                i = n if i < 0 else i + 2
+            elif c in "\"'`":
+                j = i + 1
+                while j < n and text[j] != c:
+                    j += 2 if text[j] == "\\" else 1
+                out.append(c + c)
+                i = j + 1
+            else:
+                out.append(c)
+                i += 1
+        return "".join(out)
+
+    def test_no_bare_color_in_any_qml(self):
+        for name in sorted(f for f in os.listdir(ROOT) if f.endswith(".qml")):
+            text = read(name)
+            self.assertIsNone(self.BARE.search(self.code(text)), name)
+            if "Commons.Color." in text:
+                self.assertIn("import qs.Commons as Commons", text, name)
 
 
 if __name__ == "__main__":

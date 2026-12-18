@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0
+
+- A new plugin ID: `costafot.omarchy-markets`. The marketplace delisted `costafot.markets` in its December 2026 QA sweep (a failed Omarchy 4.5 / 4.6+ compatibility check and no commits for 90 days) and retired the ID for good, so the only way back on is a fresh submission under a new one. The IPC target is the new ID (`omarchy-shell costafot.omarchy-markets toggle`), and so are the bar entry and the state directory, `~/.local/state/omarchy/costafot.omarchy-markets`. The first run copies the old directory's files across, so the watchlist, favorites and portfolio carry over; the old directory is left alone. The bar settings do not carry over. The README has the two commands for moving from the old install.
+- The theme colours are read as `Commons.Color.*` under `import qs.Commons as Commons`. Qt 6.12 (Omarchy 4.5 and later) brings its own `Color` type into QtQuick, which shadows the shell's bare `Color`, and that is the check that failed. It still ran fine on Omarchy 4.6.1 with Qt 6.12.1; a test now fails on any bare `Color.` in the QML.
+- The helper's Yahoo user agent follows the ID (`costafot.omarchy-markets/2.0.0`); Yahoo accepts it.
+
 ## 1.1.0
 
 - A deadline for the whole helper run, the one remark in the marketplace's security review of 1.0.1. The helper arms an alarm for `MARKETS_TOTAL_BUDGET` seconds (90 by default; the store passes the same number) and answers a `timeout` document when it fires, flushing what the run had fetched so the next poll continues from there; the strip pauses on it like on any error, the prices stay. The widget sends SIGTERM ten seconds after the budget, then SIGKILL five seconds later, for a helper stuck where Python's signal handler cannot run, and reports that as a timeout too. Before, a stuck helper held the store, and every later request behind it, forever. `tests/fakeserver.py --mode hang` stalls every request for trying it by hand.

@@ -1,12 +1,38 @@
 # Publishing to the Omarchy plugin marketplace
 
-Written 2026-09-04. Status: **listed since 2026-09-04** (#4546), snapshot
-pinned at `b0b9dfc` = v1.1.0 since 2026-09-13 (#6678; both
-`approved-and-verified` by HANCORE-linux). Listing:
-https://plugins.omarchy.org/plugin.html?id=costafot.markets
-(`omarchyplugins.com` redirects there). This mirrors what was done for
-`costafot.clippy`, `costafot.autoduck` and `costafot.yeet`; Clippy's
-`~/Work/omarchy-inappropriate-clippy/PUBLISHING.md` has the long version.
+Written 2026-09-04. Status 2026-12-18: **`costafot.markets` is delisted
+and its ID retired; 2.0.0 is being resubmitted as
+`costafot.omarchy-markets`** (COS-377). The old listing ran from
+2026-09-04 (#4546) to the December sweep, last pinned at `b0b9dfc` =
+v1.1.0 (#6678). The new listing will be
+https://plugins.omarchy.org/plugin.html?id=costafot.omarchy-markets once
+approved (`omarchyplugins.com` redirects there). This mirrors what was
+done for `costafot.clippy`, `costafot.autoduck` and `costafot.yeet`;
+Clippy's `~/Work/omarchy-inappropriate-clippy/PUBLISHING.md` has the long
+version.
+
+## The delisting (December 2026)
+
+The marketplace's "QA & Lifecycle Policy" (its README) delisted about
+2,000 plugins on 14–16 December 2026. Markets fell under stage 3: a
+confirmed Omarchy 4.5 / 4.6+ compatibility error (`needs-fixes`) and no
+upstream commit for 90 days (the last push was 2026-09-15). The error was
+`qt612-unqualified-color`, a bare `Color.*` in all four QML files. Nobody
+filed an issue or sent a notice; the ID went into `registry.json`'s
+`retiredPluginIds` and the repo left `sources`.
+
+**Delisted IDs are retired for good.** A fixed plugin comes back only as
+a fresh "Submit a plugin" issue under a new ID. The same repository URL is
+fine: the intake rejects a repository that is *listed*, and this one no
+longer is. 2.0.0 is that fix: `Commons.Color.*`, the new ID everywhere,
+and a state-dir copy so existing users keep their data (see the
+CHANGELOG).
+
+Two things follow for the future. Stage 3 needs *both* the compat error
+and 90 quiet days, so a release that leaves the catalog's compat check
+red can sit at most three months. And the compat check runs on every new
+HEAD of `main`, so `catalog.json`'s entry for the plugin is where a new
+red check would show first.
 
 ## The flow (https://plugins.omarchy.org/publish.html)
 
@@ -95,3 +121,11 @@ page's writes to the plugin's own shell.json entry.
   curl -s https://plugins.omarchy.org/catalog.json \
     | jq '[.. | objects | select(.id? == "costafot.markets")] | .[0]'
   ```
+- 2026-12-14 to 16: delisted in the QA sweep, ID retired (above).
+- 2026-12-18: 2.0.0 on `next`: `Commons.Color.*`, ID
+  `costafot.omarchy-markets`, state copied from the old dir on first run.
+  The marketplace's compat regex, reimplemented in
+  `tests/test_manifest.py`, flagged all four QML files before and none
+  after; `omarchy plugin validate` passes. The catalog had no other
+  `costafot.omarchy-markets`; `io.github.tcballard.omarchy-markets` is
+  someone else's plugin, namespaced apart.

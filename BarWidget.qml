@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 // Bar widget for Markets: the favorites strip as "SYM $price ▲ +x%" runs,
@@ -11,7 +12,7 @@ import qs.Ui
 // the end to fit the room this bar can give it, down to a lone glyph.
 BarWidget {
   id: root
-  moduleName: "costafot.markets"
+  moduleName: "costafot.omarchy-markets"
 
   // nf-fa-line_chart: the class glyph, shown alone while loading, on
   // vertical bars, and when the bar has no room for a single entry.
@@ -57,16 +58,16 @@ BarWidget {
     }
   }
 
-  //   omarchy-shell costafot.markets toggle
-  //   omarchy-shell costafot.markets refresh
-  //   omarchy-shell costafot.markets page watchlist      # hub search watchlist favorites portfolio
-  //   omarchy-shell costafot.markets add DOGE crypto
-  //   omarchy-shell costafot.markets favorite DOGE       # toggles; DOGE:crypto for a new symbol
+  //   omarchy-shell costafot.omarchy-markets toggle
+  //   omarchy-shell costafot.omarchy-markets refresh
+  //   omarchy-shell costafot.omarchy-markets page watchlist      # hub search watchlist favorites portfolio
+  //   omarchy-shell costafot.omarchy-markets add DOGE crypto
+  //   omarchy-shell costafot.omarchy-markets favorite DOGE       # toggles; DOGE:crypto for a new symbol
   // `refresh` reaches every bar instance (one per monitor), not just the one
   // that owns the IPC target. The mutations go through the helper like any
   // panel action, so every instance sees them on its next poll.
   IpcHandler {
-    target: "costafot.markets"
+    target: "costafot.omarchy-markets"
     function open(): void { root.open() }
     function close(): void { root.close() }
     function show(): void { root.open() }
@@ -79,7 +80,7 @@ BarWidget {
     function status(): string { return root.statusJson() }
   }
 
-  //   omarchy-shell costafot.markets status | jq
+  //   omarchy-shell costafot.omarchy-markets status | jq
   // What this bar instance is showing, for a terminal. The helper's own
   // `bin/markets status` covers the data side (providers, state dir).
   function statusJson() {
@@ -118,7 +119,7 @@ BarWidget {
     return false
   }
   // barForeground (not foreground) so the strip follows the bar's transparent-mode colour.
-  readonly property color baseFg: root.bar ? root.bar.barForeground : Color.foreground
+  readonly property color baseFg: root.bar ? root.bar.barForeground : Commons.Color.foreground
   readonly property color dimFg: Qt.darker(baseFg, 1.55)
 
   function entryColor(entry) {

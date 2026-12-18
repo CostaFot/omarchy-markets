@@ -17,7 +17,7 @@ becomes an invalid row, never an exception. Verified live 2026-09-03:
   v7/finance/quote needs a cookie and a crumb (401): not used.
 
 Yahoo refuses the default library user agents with 429; http.get sends
-costafot.markets/<version>, which is accepted.
+costafot.omarchy-markets/<version>, which is accepted.
 
 Quotes are two-tier so the steady state is one request per poll: a symbol
 whose currency is already in the meta cache (yahoo-meta.json) rides the

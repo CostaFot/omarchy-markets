@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Io
-import qs.Commons
+import qs.Commons as Commons
 
 // The data side of the widget: runs bin/markets, keeps the last snapshot,
 // polls on a timer and owns the two direction colours. Nothing here draws.
@@ -101,8 +101,8 @@ QtObject {
   property string themeGreen: ""
   property string themeRed: ""
   property string themeYellow: ""
-  readonly property color upColor: themeGreen !== "" ? themeGreen : Color.accent
-  readonly property color downColor: themeRed !== "" ? themeRed : Color.urgent
+  readonly property color upColor: themeGreen !== "" ? themeGreen : Commons.Color.accent
+  readonly property color downColor: themeRed !== "" ? themeRed : Commons.Color.urgent
   // Caution, not failure: the theme's yellow, else the Windows banner's amber.
   readonly property color warnColor: themeYellow !== "" ? themeYellow : "#c87c00"
 
@@ -126,7 +126,7 @@ QtObject {
   }
 
   property FileView colorsFile: FileView {
-    path: Color.currentThemePath + "/colors.toml"
+    path: Commons.Color.currentThemePath + "/colors.toml"
     watchChanges: true
     printErrors: false
     onLoaded: store.parseThemeColors(text())

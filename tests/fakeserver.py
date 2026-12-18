@@ -130,7 +130,7 @@ def yahoo_routes(server):
     def guarded(name, status=200):
         def handler(query, path):
             ua = [r[2].get("user-agent", "") for r in server.requests][-1]
-            if not ua.startswith("costafot.markets/"):
+            if not ua.startswith("costafot.omarchy-markets/"):
                 return 429, {}, b"Too Many Requests"
             if path == "/v8/finance/chart/AAPL" and query.get("range") == "5y":
                 return 200, {}, fixture("yahoo_chart_5y.json")

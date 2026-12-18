@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 
 // The price chart on an instrument's page: a Canvas port of the Windows
 // extension's ChartHelper (quarter gridlines, a gradient under the line,
@@ -22,10 +23,10 @@ Item {
   property bool up: true
   property color upColor: "#40a02b"
   property color downColor: "#d20f39"
-  property color foreground: Color.foreground
+  property color foreground: Commons.Color.foreground
   property color mutedForeground: Qt.darker(foreground, 1.4)
   // The popup's ground, for the label backings.
-  property color background: Color.popups.background
+  property color background: Commons.Color.popups.background
   property string fontFamily: Style.font.family
   property string minText: ""
   property string maxText: ""

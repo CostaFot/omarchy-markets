@@ -10,9 +10,9 @@ This one is basically a port of another app I made a while back Powertoys on Win
 omarchy plugin add https://github.com/CostaFot/omarchy-markets --enable
 ```
 
-It is on the [Omarchy plugin marketplace](https://plugins.omarchy.org/plugin.html?id=costafot.markets), reviewed and verified at the listed commit.
+It was on the [Omarchy plugin marketplace](https://plugins.omarchy.org) as `costafot.markets` until December 2026, when a QA sweep delisted it with about 2,000 others and retired the ID for good. 2.0.0 is the same plugin under a new ID, `costafot.omarchy-markets`, passing the marketplace's Omarchy 4.6 check and resubmitted. Had the old one? See [Coming from `costafot.markets`](#coming-from-costafotmarkets).
 
-Setting it up from a coding agent? Point it at `~/.config/omarchy/plugins/costafot.markets/AGENTS.md`: every setting, IPC verb and helper command, and `bin/markets` answers in JSON.
+Setting it up from a coding agent? Point it at `~/.config/omarchy/plugins/costafot.omarchy-markets/AGENTS.md`: every setting, IPC verb and helper command, and `bin/markets` answers in JSON.
 
 ## In the bar
 
@@ -123,17 +123,17 @@ The amber banner means a provider throttled the last fetch.
 From a keybinding or a script:
 
 ```bash
-omarchy-shell costafot.markets toggle              # also open, close, show, hide
-omarchy-shell costafot.markets refresh
-omarchy-shell costafot.markets page watchlist      # hub, search, watchlist, favorites, portfolio, sources, settings
-omarchy-shell costafot.markets add DOGE crypto     # stock, crypto or currency
-omarchy-shell costafot.markets favorite DOGE       # toggles; NEW:crypto for a symbol not yet tracked
-omarchy-shell costafot.markets status | jq         # what this bar shows: page, staleness, strip, chart
+omarchy-shell costafot.omarchy-markets toggle              # also open, close, show, hide
+omarchy-shell costafot.omarchy-markets refresh
+omarchy-shell costafot.omarchy-markets page watchlist      # hub, search, watchlist, favorites, portfolio, sources, settings
+omarchy-shell costafot.omarchy-markets add DOGE crypto     # stock, crypto or currency
+omarchy-shell costafot.omarchy-markets favorite DOGE       # toggles; NEW:crypto for a symbol not yet tracked
+omarchy-shell costafot.omarchy-markets status | jq         # what this bar shows: page, staleness, strip, chart
 ```
 
 ## Settings
 
-The Settings page in the panel edits them; `omarchy bar set costafot.markets stripMax 5 --json` or editing the plugin's entry in `~/.config/omarchy/shell.json` by hand does the same.
+The Settings page in the panel edits them; `omarchy bar set costafot.omarchy-markets stripMax 5 --json` or editing the plugin's entry in `~/.config/omarchy/shell.json` by hand does the same.
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -180,11 +180,23 @@ Stock, index and currency prices come from an unofficial Yahoo Finance endpoint.
 
 This plugin is not affiliated with Yahoo. Do not trade on it.
 
-## Uninstall
+## Coming from `costafot.markets`
 
 ```bash
 omarchy plugin remove costafot.markets
-rm -rf ~/.local/state/omarchy/costafot.markets
+omarchy plugin add https://github.com/CostaFot/omarchy-markets --enable
+```
+
+The watchlist, favorites and portfolio come across on the first run, copied from `~/.local/state/omarchy/costafot.markets`, which is left where it is. The bar settings don't: set them again on the Settings page.
+
+`omarchy plugin update` on the old install pulls in the new ID and the widget drops off the bar. Remove it and add it again as above.
+
+## Uninstall
+
+```bash
+omarchy plugin remove costafot.omarchy-markets
+rm -rf ~/.local/state/omarchy/costafot.omarchy-markets
+rm -rf ~/.local/state/omarchy/costafot.markets    # the pre-2.0.0 one, if it is there
 ```
 
 ## FAQ
